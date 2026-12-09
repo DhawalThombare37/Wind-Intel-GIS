@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pydantic
+geopandas
+shapely
+rasterio
+requests
+numpy
+python-dotenv
+pyproj

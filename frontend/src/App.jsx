@@ -35,6 +35,8 @@ L.Icon.Default.mergeOptions({
 ========================================================= */
 
 const DEFAULT_LOCATION = [12.9716, 77.5946];
+const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 
 /* =========================================================
@@ -318,7 +320,7 @@ function App() {
 
     try {
       const response = await fetch(
-        "http://127.0.0.1:8000/analyze-location",
+        `${API_BASE_URL}/analyze-location`,
         {
           method: "POST",
 
