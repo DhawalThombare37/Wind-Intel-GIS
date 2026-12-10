@@ -189,6 +189,8 @@ class LocationRequest(BaseModel):
         description="Longitude in decimal degrees"
     )
 
+    browser_provider_checks: bool = False
+
 
 # ============================================================
 # HOME
@@ -1073,7 +1075,25 @@ def analyze_location(
         )
 
 
-    if is_karnataka:
+    if location.browser_provider_checks:
+        results = {
+            name: {
+                "status": "unknown",
+                "severity": "YELLOW",
+                "source": "MRSAC / KGIS",
+                "message": "GIS provider check is being performed by the browser.",
+                "verification_required": True,
+            }
+            for name in (
+                "forest",
+                "waterbody",
+                "river",
+                "airport",
+                "railway",
+                "highway",
+            )
+        }
+    elif is_karnataka:
         checks = {
             "forest": (
                 "Karnataka forest",
@@ -1106,7 +1126,7 @@ def analyze_location(
                 karnataka_highway_fallback,
             ),
         }
-    else:
+    elif not location.browser_provider_checks:
         checks = {
             "forest": (
                 "Forest",
@@ -1140,22 +1160,23 @@ def analyze_location(
             ),
         }
 
-    with ThreadPoolExecutor(max_workers=len(checks)) as executor:
-        futures = {
-            key: executor.submit(
-                run_constraint_check,
-                name,
-                checker,
-                fallback,
-                latitude,
-                longitude,
-            )
-            for key, (name, checker, fallback) in checks.items()
-        }
-        results = {
-            key: future.result()
-            for key, future in futures.items()
-        }
+    if not location.browser_provider_checks:
+        with ThreadPoolExecutor(max_workers=len(checks)) as executor:
+            futures = {
+                key: executor.submit(
+                    run_constraint_check,
+                    name,
+                    checker,
+                    fallback,
+                    latitude,
+                    longitude,
+                )
+                for key, (name, checker, fallback) in checks.items()
+            }
+            results = {
+                key: future.result()
+                for key, future in futures.items()
+            }
 
     forest = results["forest"]
     waterbody = results["waterbody"]

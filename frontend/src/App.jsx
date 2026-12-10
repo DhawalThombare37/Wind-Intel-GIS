@@ -10,6 +10,10 @@ import {
 
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
+import {
+  fetchBrowserProviderChecks,
+  updateScreeningSummary,
+} from "./gisProviderChecks";
 import "./App.css";
 
 /* =========================================================
@@ -331,6 +335,7 @@ function App() {
           body: JSON.stringify({
             latitude: lat,
             longitude: lng,
+            browser_provider_checks: import.meta.env.PROD,
           }),
         }
       );
@@ -345,6 +350,23 @@ function App() {
               : JSON.stringify(data.detail)
             : "Unable to analyze location."
         );
+      }
+
+      if (
+        import.meta.env.PROD &&
+        data.status === "success" &&
+        data.administrative?.state
+      ) {
+        const providerResults = await fetchBrowserProviderChecks(
+          lat,
+          lng,
+          data.administrative.state,
+        );
+        data.constraints = {
+          ...data.constraints,
+          ...providerResults,
+        };
+        updateScreeningSummary(data);
       }
 
       setResult(data);

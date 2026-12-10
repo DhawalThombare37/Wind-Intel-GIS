@@ -40,7 +40,7 @@ def check_karnataka_water(latitude: float, longitude: float):
                 "tank_id": None,
                 "unique_tank_id": None,
                 "category": None,
-                "source": "Karnataka KGIS Tank Master",
+                "source": "Karnataka KGIS Tank Ownership",
                 "message": data["error"].get(
                     "message",
                     "Karnataka waterbody GIS query failed."
@@ -58,7 +58,7 @@ def check_karnataka_water(latitude: float, longitude: float):
                 "tank_id": None,
                 "unique_tank_id": None,
                 "category": None,
-                "source": "Karnataka KGIS Tank Master",
+                "source": "Karnataka KGIS Tank Ownership",
                 "message": (
                     "No mapped Karnataka waterbody was "
                     "detected at this coordinate."
@@ -75,7 +75,7 @@ def check_karnataka_water(latitude: float, longitude: float):
             "tank_id": attributes.get("KGISTankID"),
             "unique_tank_id": attributes.get("UniqueTankID"),
             "category": attributes.get("Category"),
-            "source": "Karnataka KGIS Tank Master",
+            "source": "Karnataka KGIS Tank Ownership",
             "message": (
                 "A mapped Karnataka waterbody intersects "
                 "the candidate coordinate."
@@ -91,7 +91,7 @@ def check_karnataka_water(latitude: float, longitude: float):
             "tank_id": None,
             "unique_tank_id": None,
             "category": None,
-            "source": "Karnataka KGIS Tank Master",
+            "source": "Karnataka KGIS Tank Ownership",
             "message": "Karnataka waterbody GIS service timed out.",
             "verification_required": True,
         }
@@ -104,7 +104,7 @@ def check_karnataka_water(latitude: float, longitude: float):
             "tank_id": None,
             "unique_tank_id": None,
             "category": None,
-            "source": "Karnataka KGIS Tank Master",
+            "source": "Karnataka KGIS Tank Ownership",
             "message": f"Karnataka waterbody GIS request failed: {exc}",
             "verification_required": True,
         }
@@ -117,7 +117,7 @@ def check_karnataka_water(latitude: float, longitude: float):
             "tank_id": None,
             "unique_tank_id": None,
             "category": None,
-            "source": "Karnataka KGIS Tank Master",
+            "source": "Karnataka KGIS Tank Ownership",
             "message": "Invalid JSON received from Karnataka waterbody GIS.",
             "verification_required": True,
         }
@@ -130,7 +130,7 @@ def check_karnataka_water(latitude: float, longitude: float):
             "tank_id": None,
             "unique_tank_id": None,
             "category": None,
-            "source": "Karnataka KGIS Tank Master",
+            "source": "Karnataka KGIS Tank Ownership",
             "message": f"Unexpected Karnataka waterbody GIS error: {exc}",
             "verification_required": True,
         }
