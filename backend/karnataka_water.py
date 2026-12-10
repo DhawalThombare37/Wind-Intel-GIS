@@ -3,7 +3,7 @@ import requests
 
 KARNATAKA_WATER_URL = (
     "https://kgis.ksrsac.in/kgismaps2/rest/services/"
-    "Tank/Tank_Master/MapServer/0/query"
+    "Tank/Tank_Ownership_Cached/MapServer/0/query"
 )
 
 
@@ -17,7 +17,7 @@ def check_karnataka_water(latitude: float, longitude: float):
         "spatialRel": "esriSpatialRelIntersects",
         "outFields": (
             "OBJECTID,TankName,KGISTankID,"
-            "DepartmentCode,UniqueTankID,Category"
+            "UniqueTankID,Category"
         ),
         "returnGeometry": "false",
     }

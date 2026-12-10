@@ -56,7 +56,7 @@ def check_river(latitude, longitude):
                 "LULC_Desc_4,"
                 "LULC_Desc_5"
             ),
-            "returnGeometry": "true",
+            "returnGeometry": "false",
             "outSR": "4326",
             "f": "json",
         }
