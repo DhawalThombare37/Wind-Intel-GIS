@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from concurrent.futures import ThreadPoolExecutor
 
 import geopandas as gpd
 from shapely.geometry import Point
@@ -745,6 +746,20 @@ def calculate_screening_decision(constraints):
         "verification_required": True
     }
 
+def run_constraint_check(
+    name,
+    checker,
+    fallback,
+    latitude,
+    longitude,
+):
+    try:
+        return checker(latitude, longitude)
+    except Exception as error:
+        print(f"{name} analysis error:", error)
+        return fallback()
+
+
 # ============================================================
 # ANALYZE LOCATION
 # ============================================================
@@ -1058,250 +1073,96 @@ def analyze_location(
         )
 
 
-    # ========================================================
-    # FOREST
-    # ========================================================
-
     if is_karnataka:
-
-        try:
-
-            forest = check_karnataka_forest(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka forest analysis error:",
-                error
-            )
-
-            forest = karnataka_forest_fallback()
-
+        checks = {
+            "forest": (
+                "Karnataka forest",
+                check_karnataka_forest,
+                karnataka_forest_fallback,
+            ),
+            "waterbody": (
+                "Karnataka waterbody",
+                check_karnataka_water,
+                karnataka_water_fallback,
+            ),
+            "river": (
+                "Karnataka river",
+                check_karnataka_river,
+                karnataka_river_fallback,
+            ),
+            "airport": (
+                "Karnataka airport",
+                check_karnataka_airport,
+                karnataka_airport_fallback,
+            ),
+            "railway": (
+                "Karnataka railway",
+                check_karnataka_railway,
+                karnataka_railway_fallback,
+            ),
+            "highway": (
+                "Karnataka highway",
+                check_karnataka_highway,
+                karnataka_highway_fallback,
+            ),
+        }
     else:
+        checks = {
+            "forest": (
+                "Forest",
+                check_forest,
+                maharashtra_forest_fallback,
+            ),
+            "waterbody": (
+                "Waterbody",
+                check_waterbody,
+                maharashtra_water_fallback,
+            ),
+            "river": (
+                "River",
+                check_maharashtra_river,
+                maharashtra_river_fallback,
+            ),
+            "airport": (
+                "Airport",
+                check_maharashtra_airport,
+                maharashtra_airport_fallback,
+            ),
+            "railway": (
+                "Railway",
+                check_maharashtra_railway,
+                maharashtra_railway_fallback,
+            ),
+            "highway": (
+                "National Highway",
+                check_maharashtra_highway,
+                maharashtra_highway_fallback,
+            ),
+        }
 
-        try:
-
-            forest = check_forest(
+    with ThreadPoolExecutor(max_workers=len(checks)) as executor:
+        futures = {
+            key: executor.submit(
+                run_constraint_check,
+                name,
+                checker,
+                fallback,
                 latitude,
-                longitude
+                longitude,
             )
-
-        except Exception as error:
-
-            print(
-                "Forest analysis error:",
-                error
-            )
-
-            forest = maharashtra_forest_fallback()
-
-
-    # ========================================================
-    # WATERBODY
-    # ========================================================
-
-    if is_karnataka:
-
-        try:
-
-            waterbody = check_karnataka_water(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka waterbody analysis error:",
-                error
-            )
-
-            waterbody = karnataka_water_fallback()
-
-    else:
-
-        try:
-
-            waterbody = check_waterbody(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Waterbody analysis error:",
-                error
-            )
-
-            waterbody = maharashtra_water_fallback()
-
-
-    # ========================================================
-    # RIVER
-    # ========================================================
-
-    if is_karnataka:
-
-        try:
-
-            river = check_karnataka_river(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka river analysis error:",
-                error
-            )
-
-            river = karnataka_river_fallback()
-
-    else:
-
-        try:
-
-            river = check_maharashtra_river(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "River analysis error:",
-                error
-            )
-
-            river = maharashtra_river_fallback()
-
-
-    # ========================================================
-    # AIRPORT
-    # ========================================================
-
-    if is_karnataka:
-
-        try:
-
-            airport = check_karnataka_airport(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka airport analysis error:",
-                error
-            )
-
-            airport = karnataka_airport_fallback()
-
-    else:
-
-        try:
-
-            airport = check_maharashtra_airport(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Airport analysis error:",
-                error
-            )
-
-            airport = maharashtra_airport_fallback()
-
-
-    # ========================================================
-    # RAILWAY
-    # ========================================================
-
-    if is_karnataka:
-
-        try:
-
-            railway = check_karnataka_railway(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka railway analysis error:",
-                error
-            )
-
-            railway = karnataka_railway_fallback()
-
-    else:
-
-        try:
-
-            railway = check_maharashtra_railway(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Railway analysis error:",
-                error
-            )
-
-            railway = maharashtra_railway_fallback()
-
-
-    # ========================================================
-    # HIGHWAY
-    # ========================================================
-
-    if is_karnataka:
-
-        try:
-
-            highway = check_karnataka_highway(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "Karnataka highway analysis error:",
-                error
-            )
-
-            highway = karnataka_highway_fallback()
-
-    else:
-
-        try:
-
-            highway = check_maharashtra_highway(
-                latitude,
-                longitude
-            )
-
-        except Exception as error:
-
-            print(
-                "National Highway analysis error:",
-                error
-            )
-
-            highway = maharashtra_highway_fallback()
+            for key, (name, checker, fallback) in checks.items()
+        }
+        results = {
+            key: future.result()
+            for key, future in futures.items()
+        }
+
+    forest = results["forest"]
+    waterbody = results["waterbody"]
+    river = results["river"]
+    airport = results["airport"]
+    railway = results["railway"]
+    highway = results["highway"]
 
 
     # ========================================================

@@ -81,7 +81,7 @@ def check_airport(latitude, longitude):
         response = requests.get(
             AIRPORT_QUERY_URL,
             params=params,
-            timeout=20,
+            timeout=35,
         )
 
         response.raise_for_status()
