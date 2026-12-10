@@ -984,9 +984,9 @@ def analyze_location(
 
                 continue
 
-            value = raster.read(
-                1
-            )[row, col]
+            value = next(
+                raster.sample([(x, y)])
+            )[0]
 
             if (
                 raster.nodata is not None
